@@ -5,6 +5,13 @@ const router = express.Router();
 const subscriptionController =
     require('../controllers/subscriptionController');
 
-router.post('/', subscriptionController.createSubscription);
+const validateSubscription =
+    require('../validators/subscriptionValidator');
+
+router.post(
+    '/',
+    validateSubscription,
+    subscriptionController.createSubscription
+);
 
 module.exports = router;

@@ -4,8 +4,27 @@ const router = express.Router();
 
 const routeController = require('../controllers/routeController');
 
-router.get('/', routeController.getRoutes);
-router.get('/:id/zones', routeController.getRouteZones);
-router.get('/:id', routeController.getRouteById);
+const {
+    validateRouteId,
+    validateRouteFilters
+} = require('../validators/commonValidators');
+
+router.get(
+    '/',
+    validateRouteFilters,
+    routeController.getRoutes
+);
+
+router.get(
+    '/:id/zones',
+    validateRouteId,
+    routeController.getRouteZones
+);
+
+router.get(
+    '/:id',
+    validateRouteId,
+    routeController.getRouteById
+);
 
 module.exports = router;
