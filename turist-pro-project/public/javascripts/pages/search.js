@@ -3,6 +3,8 @@ const filterForm = document.getElementById('route-filters');
 const routesContainer = document.getElementById('routes-list');
 const resultsCount = document.getElementById('results-count');
 const searchError = document.getElementById('search-error');
+const filterToggle = document.getElementById('toggle-filters');
+const filterOptions = document.getElementById('filter-options');
 
 // Загрузка регионов из API
 async function loadSearchRegions() {
@@ -129,6 +131,17 @@ function renderRoutes(routes) {
         `;
     }).join('');
 }
+
+// Открытие и закрытие дополнительных фильтров
+filterToggle.addEventListener('click', () => {
+    const isExpanded = filterToggle.getAttribute('aria-expanded') === 'true';
+    filterToggle.setAttribute('aria-expanded', String(!isExpanded));
+    filterOptions.hidden = isExpanded;
+    filterToggle.setAttribute(
+        'aria-label',
+        isExpanded ? 'Открыть дополнительные фильтры' : 'Скрыть дополнительные фильтры'
+    );
+});
 
 // Обработка отправки фильтров
 filterForm.addEventListener('submit', event => {

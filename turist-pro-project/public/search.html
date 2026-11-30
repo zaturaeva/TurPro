@@ -21,8 +21,6 @@
 
         <nav class="nav">
             <a href="index.html">Главная</a>
-            <a href="index.html#about">О компании</a>
-            <a href="index.html#promos">Акции</a>
         </nav>
     </div>
 </header>
@@ -32,52 +30,69 @@
     <h1 class="section-title">Поиск туристических маршрутов</h1>
 
     <form id="route-filters" class="filters">
+        <div class="search-bar">
+            <input
+                type="text"
+                id="search-query"
+                name="search"
+                placeholder="Поиск..."
+                aria-label="Поиск туристических маршрутов"
+            >
 
-        <div class="form-group">
-            <label for="region-filter">Регион</label>
-            <select id="region-filter" name="regionId">
-                <option value="">Все регионы</option>
-            </select>
+            <button
+                type="button"
+                id="toggle-filters"
+                class="filter-toggle"
+                aria-label="Открыть дополнительные фильтры"
+                aria-expanded="false"
+                aria-controls="filter-options"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3 4h18l-7 8v7l-4 2v-9L3 4z"></path>
+                </svg>
+            </button>
+
+            <button type="submit" class="search-submit">Поиск</button>
         </div>
 
-        <div class="form-group">
-            <label for="difficulty-filter">Сложность</label>
-            <select id="difficulty-filter" name="difficulty">
-                <option value="">Любая</option>
-                <option value="Легкий">Легкий</option>
-                <option value="Средний">Средний</option>
-                <option value="Сложный">Сложный</option>
-            </select>
+        <div id="filter-options" class="filter-options" hidden>
+            <div class="form-group">
+                <label for="region-filter">Регион</label>
+                <select id="region-filter" name="regionId">
+                    <option value="">Все регионы</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="min-price">Цена от</label>
+                <input type="number" id="min-price" name="minPrice" min="0" placeholder="Цена от">
+            </div>
+
+            <div class="form-group">
+                <label for="difficulty-filter">Сложность</label>
+                <select id="difficulty-filter" name="difficulty">
+                    <option value="">Сложность</option>
+                    <option value="Легкий">Легкий</option>
+                    <option value="Средний">Средний</option>
+                    <option value="Сложный">Сложный</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="duration-filter">Длительность (дни)</label>
+                <input type="number" id="duration-filter" name="durationDays" min="1" placeholder="Длительность (дни)">
+            </div>
+
+            <div class="form-group">
+                <label for="max-price">Цена до</label>
+                <input type="number" id="max-price" name="maxPrice" min="0" placeholder="Цена до">
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="search-submit apply-filters">Применить фильтры</button>
+                <button type="reset" id="reset-filters" class="reset-filters">Сбросить фильтры</button>
+            </div>
         </div>
-
-        <div class="form-group">
-            <label for="min-price">Цена от</label>
-            <input type="number" id="min-price" name="minPrice" min="0">
-        </div>
-
-        <div class="form-group">
-            <label for="max-price">Цена до</label>
-            <input type="number" id="max-price" name="maxPrice" min="0">
-        </div>
-
-        <div class="form-group">
-            <label for="duration-filter">Длительность (дни)</label>
-            <input type="number" id="duration-filter"
-                   name="durationDays" min="1">
-        </div>
-
-        <div class="form-group">
-            <label for="search-query">Название</label>
-            <input type="text" id="search-query" name="search">
-        </div>
-
-        <button type="submit" class="primary-button">
-            Применить фильтры
-        </button>
-
-        <button type="reset" id="reset-filters">
-            Сбросить
-        </button>
     </form>
 
     <div class="results-heading">

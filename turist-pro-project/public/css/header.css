@@ -1,7 +1,7 @@
 
 .header {
-    background: #ffffff;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+    background: #23866b;
+    box-shadow: none;
     position: sticky;
     top: 0;
     z-index: 100;
@@ -18,7 +18,7 @@
 .logo {
     font-size: 25px;
     font-weight: bold;
-    color: #23866b;
+    color: #ffffff;
 }
 
 .nav {
@@ -28,19 +28,29 @@
 }
 
 .nav a {
+    color: #ffffff;
     font-size: 15px;
-    transition: color 0.2s;
+    transition: opacity 0.2s;
 }
 
 .nav a:hover {
-    color: #23866b;
+    color: #ffffff;
+    opacity: 0.78;
 }
 
 .header-button {
+    display: inline-block;
     padding: 10px 18px;
+    border: 2px solid #ffffff;
     border-radius: 7px;
-    background: #23866b;
-    color: white;
+    background: transparent;
+    color: #ffffff;
+    transition: background 0.2s, color 0.2s;
+}
+
+.header-button:hover {
+    background: #ffffff;
+    color: #23866b;
 }
 
 @media (max-width: 700px) {

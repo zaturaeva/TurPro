@@ -15,13 +15,6 @@
         <div class="container header-content">
             <a href="index.html" class="logo">Turist-pro</a>
 
-            <nav class="nav">
-                <a href="index.html">Главная</a>
-                <a href="#about">О компании</a>
-                <a href="#promos">Акции</a>
-                <a href="#reviews">Отзывы</a>
-            </nav>
-
             <a href="search.html" class="header-button">
                 Найти маршрут
             </a>
@@ -58,90 +51,7 @@
                 </div>
             </div>
         </section>
-        
-        <section class="section" id="reviews">
-            <div class="container">
-                <h2 class="section-title">Отзывы путешественников</h2>
-
-                <div class="reviews-grid" id="reviews-list">
-                    <p>Загрузка отзывов...</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="section search-section">
-            <div class="container">
-                <h2 class="section-title">Найди своё путешествие</h2>
-
-                <form id="home-search-form" class="search-form">
-                    <div class="form-group">
-                        <label for="region">Регион</label>
-                        <select id="region" name="regionId">
-                            <option value="">Все регионы</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="difficulty">Сложность</label>
-                        <select id="difficulty" name="difficulty">
-                            <option value="">Любая</option>
-                            <option value="Легкий">Легкий</option>
-                            <option value="Средний">Средний</option>
-                            <option value="Сложный">Сложный</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="duration">Продолжительность (дни)</label>
-                        <input
-                            type="number"
-                            id="duration"
-                            name="durationDays"
-                            min="1"
-                            placeholder="Например, 3"
-                        >
-                    </div>
-
-                    <button type="submit" class="primary-button">
-                        Найти маршрут
-                    </button>
-                </form>
-            </div>
-        </section>
     
-        <section class="section" id="promos">
-            <div class="container">
-                <h2 class="section-title">Специальные предложения</h2>
-
-                <div class="promos-grid" id="promos-list">
-                    <p>Загрузка акций...</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="section subscribe-section">
-            <div class="container">
-                <h2 class="section-title">Не пропускай выгодные предложения</h2>
-
-                <p>Подпишись, чтобы получать информацию о новых акциях.</p>
-
-                <form id="subscribe-form" class="subscribe-form">
-                    <input
-                        type="email"
-                        id="subscribe-email"
-                        name="email"
-                        placeholder="Введите email"
-                        required
-                    >
-
-                    <button type="submit" class="primary-button">
-                        Подписаться
-                    </button>
-                </form>
-
-                <p id="subscribe-message" role="status"></p>
-            </div>
-        </section>
     </main>
 
     <footer class="footer">
@@ -155,7 +65,6 @@
                 <div class="footer-links">
                     <a href="index.html">Главная</a>
                     <a href="search.html">Маршруты</a>
-                    <a href="#about">О компании</a>
                     <a href="#reviews">Отзывы</a>
                 </div>
 
@@ -171,7 +80,5 @@
         </div>
     </footer>
 
-<script src="/javascripts/api.js" defer></script>
-<script src="/javascripts/pages/home.js" defer></script>
 </body>
 </html>

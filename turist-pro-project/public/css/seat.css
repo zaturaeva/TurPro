@@ -78,10 +78,11 @@
 .selection-summary {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 22px;
-    background: #eef6f1;
-    border-radius: 12px;
+    justify-content: flex-end;
+    gap: 18px;
+    padding: 12px 0;
+    background: transparent;
+    border-radius: 0;
 }
 
 @media (max-width: 800px) {
@@ -97,7 +98,15 @@
 
     .selection-summary {
         flex-direction: column;
-        gap: 15px;
-        align-items: stretch;
+        gap: 12px;
+        align-items: flex-end;
+    }
+
+    .selection-summary p {
+        text-align: right;
+    }
+
+    .selection-summary .primary-button {
+        width: 100%;
     }
 }
