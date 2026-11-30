@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Выбор зон — Turist-pro</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/seat.css">
+
+    <script src="js/api.js" defer></script>
+    <script src="js/pages/seat.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="container header-content">
+        <a href="index.html" class="logo">Turist-pro</a>
+        <nav class="nav">
+            <a href="index.html">Главная</a>
+            <a href="search.html">Маршруты</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container section">
+
+    <a href="search.html">← Назад к маршрутам</a>
+
+    <h1 class="section-title">Выбор зон посещения</h1>
+
+    <div id="route-information">
+        Загрузка маршрута...
+    </div>
+
+    <h2>Схема маршрута</h2>
+
+    <div class="route-map" id="route-map">
+        <img
+            src="media/images/route-map.jpg"
+            alt="Схема маршрута"
+            class="route-map-image"
+        >
+        <div id="zone-markers"></div>
+    </div>
+
+    <h2>Зоны посещения</h2>
+
+    <div id="zones-list" class="zones-grid">
+        Загрузка зон...
+    </div>
+
+    <div class="selection-summary">
+        <p>Выбрано зон: <strong id="selected-count">0</strong></p>
+
+        <button
+            type="button"
+            id="continue-booking"
+            class="primary-button"
+            disabled
+        >
+            Перейти к бронированию
+        </button>
+    </div>
+
+    <p id="zones-error" role="alert"></p>
+
+</main>
+
+</body>
+</html>
