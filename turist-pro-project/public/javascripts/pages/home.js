@@ -70,8 +70,35 @@ function initHomeSearch() {
     });
 }
 
+async function loadPromos() {
+    const container = document.getElementById('promos-list');
+
+    try {
+        const result = await apiRequest('/promos');
+
+        if (!result.data.length) {
+            container.textContent = 'Сейчас активных акций нет.';
+            return;
+        }
+
+        container.innerHTML = result.data.map(promo => `
+            <article class="promo-card">
+                <div class="promo-discount">
+                    -${Number(promo.discount_percent)}%
+                </div>
+                <h3>${escapeHTML(promo.title)}</h3>
+                <p>${escapeHTML(promo.short_description)}</p>
+            </article>
+        `).join('');
+    } catch (error) {
+        container.textContent = 'Не удалось загрузить акции.';
+        console.error(error);
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     loadReviews();
     loadRegions();
     initHomeSearch();
+    loadPromos();
 });

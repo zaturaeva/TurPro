@@ -114,3 +114,34 @@
         grid-template-columns: 1fr;
     }
 }
+
+.promos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.promo-card {
+    padding: 25px;
+    background: #f1f7f3;
+    border-radius: 14px;
+    border-left: 5px solid #23866b;
+}
+
+.promo-card h3 {
+    margin-bottom: 12px;
+}
+
+.promo-discount {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #23866b;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+@media (max-width: 650px) {
+    .promos-grid {
+        grid-template-columns: 1fr;
+    }
+}
