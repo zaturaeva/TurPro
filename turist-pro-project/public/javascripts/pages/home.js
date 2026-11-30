@@ -96,9 +96,34 @@ async function loadPromos() {
     }
 }
 
+function initSubscribeForm() {
+    const form = document.getElementById('subscribe-form');
+    const message = document.getElementById('subscribe-message');
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+
+        const email = document.getElementById('subscribe-email').value.trim();
+
+        try {
+            const result = await apiRequest('/subscriptions', {
+                method: 'POST',
+                body: JSON.stringify({ email })
+            });
+
+            message.textContent =
+                result.message || 'Вы успешно подписались!';
+            form.reset();
+        } catch (error) {
+            message.textContent = error.message;
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     loadReviews();
     loadRegions();
     initHomeSearch();
     loadPromos();
+    initSubscribeForm();
 });

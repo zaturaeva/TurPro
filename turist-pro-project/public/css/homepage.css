@@ -145,3 +145,34 @@
         grid-template-columns: 1fr;
     }
 }
+
+.subscribe-section {
+    background: #eef6f1;
+    text-align: center;
+}
+
+.subscribe-form {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    max-width: 600px;
+    margin: 25px auto 0;
+}
+
+.subscribe-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #d5ded9;
+    border-radius: 8px;
+}
+
+#subscribe-message {
+    margin-top: 15px;
+}
+
+@media (max-width: 550px) {
+    .subscribe-form {
+        flex-direction: column;
+    }
+}
