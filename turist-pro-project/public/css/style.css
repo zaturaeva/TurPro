@@ -1,8 +1,78 @@
+
+/* Сброс стандартных отступов */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-  padding: 50px;
-  font: 14px "Lucida Grande", Helvetica, Arial, sans-serif;
+    font-family: Arial, sans-serif;
+    color: #263238;
+    background: #ffffff;
+    line-height: 1.6;
 }
 
 a {
-  color: #00B7FF;
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+.container {
+    width: min(1200px, 92%);
+    margin: 0 auto;
+}
+
+.section {
+    padding: 70px 0;
+}
+
+.section-title {
+    margin-bottom: 30px;
+    font-size: 32px;
+    text-align: center;
+}
+
+.primary-button {
+    display: inline-block;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #23866b;
+    color: white;
+    transition: background 0.2s;
+}
+
+.primary-button:hover {
+    background: #176b55;
+}
+
+@media (max-width: 768px) {
+    .section {
+        padding: 45px 0;
+    }
+
+    .section-title {
+        font-size: 25px;
+    }
 }
