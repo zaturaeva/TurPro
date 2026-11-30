@@ -71,7 +71,7 @@ const validateRouteFilters = [
 
     query('difficulty')
         .optional()
-        .isIn(['easy', 'medium', 'hard'])
+        .isIn(['Легкий', 'Средний', 'Сложный'])
         .withMessage('Некорректный уровень сложности'),
 
     query('search')
