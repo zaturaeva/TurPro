@@ -73,3 +73,44 @@
         grid-template-columns: 1fr;
     }
 }
+
+.search-section {
+    background: #eef6f1;
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+    padding: 25px;
+    background: white;
+    border-radius: 14px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px;
+    border: 1px solid #d5ded9;
+    border-radius: 7px;
+}
+
+@media (max-width: 850px) {
+    .search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+}

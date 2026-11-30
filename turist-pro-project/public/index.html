@@ -69,6 +69,46 @@
                 </div>
             </div>
         </section>
+
+        <section class="section search-section">
+            <div class="container">
+                <h2 class="section-title">Найди своё путешествие</h2>
+
+                <form id="home-search-form" class="search-form">
+                    <div class="form-group">
+                        <label for="region">Регион</label>
+                        <select id="region" name="regionId">
+                            <option value="">Все регионы</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficulty">Сложность</label>
+                        <select id="difficulty" name="difficulty">
+                            <option value="">Любая</option>
+                            <option value="Легкий">Легкий</option>
+                            <option value="Средний">Средний</option>
+                            <option value="Сложный">Сложный</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Продолжительность (дни)</label>
+                        <input
+                            type="number"
+                            id="duration"
+                            name="durationDays"
+                            min="1"
+                            placeholder="Например, 3"
+                        >
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Найти маршрут
+                    </button>
+                </form>
+            </div>
+        </section>
     
     </main>
 
@@ -98,7 +138,7 @@
             </div>
         </div>
     </footer>
-    
+
     <script src="js/api.js" defer></script>
     <script src="js/pages/home.js" defer></script>
 </body>

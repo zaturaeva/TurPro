@@ -34,4 +34,44 @@ function escapeHTML(value) {
     })[char]);
 }
 
-document.addEventListener('DOMContentLoaded', loadReviews);
+async function loadRegions() {
+    const select = document.getElementById('region');
+
+    try {
+        const result = await apiRequest('/regions');
+
+        result.data.forEach(region => {
+            const option = document.createElement('option');
+            option.value = region.id;
+            option.textContent = region.name;
+            select.appendChild(option);
+        });
+    } catch (error) {
+        console.error('Ошибка загрузки регионов:', error);
+    }
+}
+
+function initHomeSearch() {
+    const form = document.getElementById('home-search-form');
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+
+        const formData = new FormData(form);
+        const params = new URLSearchParams();
+
+        for (const [key, value] of formData.entries()) {
+            if (value.trim() !== '') {
+                params.set(key, value);
+            }
+        }
+
+        window.location.href = `search.html?${params.toString()}`;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadReviews();
+    loadRegions();
+    initHomeSearch();
+});
