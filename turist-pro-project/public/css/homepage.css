@@ -36,3 +36,40 @@
         height: 250px;
     }
 }
+
+.reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.review-card {
+    padding: 24px;
+    background: #f5f8f6;
+    border-radius: 12px;
+}
+
+.review-card h3 {
+    margin-bottom: 10px;
+}
+
+.review-rating {
+    color: #d89c27;
+    margin-bottom: 12px;
+}
+
+.review-card p {
+    color: #596b65;
+}
+
+@media (max-width: 800px) {
+    .reviews-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .reviews-grid {
+        grid-template-columns: 1fr;
+    }
+}
