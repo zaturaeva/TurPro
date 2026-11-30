@@ -19,6 +19,26 @@ function checkValidation(req, res, next) {
     next();
 }
 
+// Проверка email
+function isValidEmail(email) {
+    if (typeof email !== 'string') {
+        return false;
+    }
+
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+// Ответ при ошибке валидации
+function validationError(res, message) {
+    return res.status(400).json({
+        success: false,
+        error: {
+            code: 'VALIDATION_ERROR',
+            message
+        }
+    });
+}
+
 // Проверка ID маршрута
 const validateRouteId = [
     param('id')
@@ -66,5 +86,7 @@ const validateRouteFilters = [
 module.exports = {
     validateRouteId,
     validateRouteFilters,
-    checkValidation
+    checkValidation,
+    isValidEmail,
+    validationError
 };
