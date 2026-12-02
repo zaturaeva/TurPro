@@ -1,5 +1,4 @@
 const {
-    isValidEmail,
     isPositiveInteger,
     isValidDate,
     validationError
@@ -7,15 +6,13 @@ const {
 
 function validateBooking(req, res, next) {
     const {
-        routeId,
-        dateFrom,
-        dateTo,
-        participantsCount,
-        email,
-        zoneIds,
-        services
+        routeId, dateFrom, dateTo, participantsCount, email,
+        zoneIds = [], services = [], comment = ''
     } = req.body;
 
+    if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        return validationError(res, 'Укажите корректную электронную почту');
+    }
     if (!isPositiveInteger(routeId)) {
         return validationError(res, 'Некорректный идентификатор маршрута');
     }
@@ -24,44 +21,42 @@ function validateBooking(req, res, next) {
         return validationError(res, 'Укажите корректные даты поездки');
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date();
+    const localToday = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, '0'),
+        String(today.getDate()).padStart(2, '0')
+    ].join('-');
 
-    if (dateFrom < today) {
+    if (dateFrom < localToday) {
         return validationError(res, 'Дата начала поездки не может быть в прошлом');
     }
-
     if (dateTo < dateFrom) {
         return validationError(res, 'Дата окончания раньше даты начала');
     }
-
-    if (!isPositiveInteger(participantsCount)
-        || Number(participantsCount) > 100) {
+    if (!isPositiveInteger(participantsCount) || Number(participantsCount) > 100) {
         return validationError(res, 'Количество участников должно быть от 1 до 100');
     }
-
-    if (!isValidEmail(email)) {
-        return validationError(res, 'Укажите корректный email');
+    if (typeof comment !== 'string' || comment.length > 1000) {
+        return validationError(res, 'Комментарий не должен превышать 1000 символов');
     }
-
-    if (zoneIds !== undefined) {
-        if (!Array.isArray(zoneIds)
-            || zoneIds.some(id => !isPositiveInteger(id))) {
-            return validationError(res, 'Некорректный список зон');
+    if (!Array.isArray(zoneIds) || zoneIds.some(id => !isPositiveInteger(id))) {
+        return validationError(res, 'Некорректный список зон');
+    }
+    if (new Set(zoneIds.map(Number)).size !== zoneIds.length) {
+        return validationError(res, 'Список зон содержит повторяющиеся значения');
+    }
+    if (!Array.isArray(services)) {
+        return validationError(res, 'Некорректный список услуг');
+    }
+    for (const service of services) {
+        if (!service || !isPositiveInteger(service.id) ||
+            !isPositiveInteger(service.quantity) || Number(service.quantity) > 100) {
+            return validationError(res, 'Некорректные данные дополнительной услуги');
         }
     }
-
-    if (services !== undefined) {
-        if (!Array.isArray(services)) {
-            return validationError(res, 'Некорректный список услуг');
-        }
-
-        for (const service of services) {
-            if (!service
-                || !isPositiveInteger(service.id)
-                || !isPositiveInteger(service.quantity)) {
-                return validationError(res, 'Некорректные данные дополнительной услуги');
-            }
-        }
+    if (new Set(services.map(item => Number(item.id))).size !== services.length) {
+        return validationError(res, 'Услуги не должны повторяться');
     }
 
     next();

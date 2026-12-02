@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои бронирования — Turist-pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/bookings.css">
+    <script src="javascripts/api.js" defer></script>
+    <script src="javascripts/pages/bookings.js" defer></script>
+</head>
+<body>
+<header class="header">
+    <div class="container header-content">
+        <a href="index.html" class="logo">Turist-pro</a>
+        <nav class="nav" aria-label="Основная навигация">
+            <a href="index.html">Главная</a>
+            <a href="search.html">Маршруты</a>
+            <a href="bookings.html">Мои бронирования</a>
+        </nav>
+    </div>
+</header>
+<main class="container section bookings-page">
+    <a class="back-link" href="index.html">← На главную</a>
+    <h1 class="section-title">Мои бронирования</h1>
+    <section class="bookings-results" aria-live="polite">
+        <div class="results-heading">
+            <h2>Найти свои поездки</h2>
+            <span id="bookings-count" class="muted"></span>
+        </div>
+        <form id="bookings-search-form" class="bookings-search-form">
+            <label for="bookings-email">Электронная почта, указанная при бронировании</label>
+            <div class="bookings-search-row">
+                <input type="email" id="bookings-email" maxlength="254" placeholder="example@mail.ru" required>
+                <button type="submit">Найти бронирования</button>
+            </div>
+        </form>
+        <p id="bookings-error" class="bookings-error" role="alert"></p>
+        <div id="bookings-list" class="bookings-list">
+            <div class="empty-state">Введите электронную почту, которую вы указывали при оформлении поездки.</div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

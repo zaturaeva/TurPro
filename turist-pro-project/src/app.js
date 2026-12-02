@@ -10,6 +10,7 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 
 app.use(express.json({ limit: '1mb' }));
+app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 
 // Подключение статических файлов сайта

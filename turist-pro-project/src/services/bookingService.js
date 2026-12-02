@@ -2,9 +2,7 @@ const pool = require('../config/db');
 const crypto = require('crypto');
 
 function generateBookingCode() {
-    const randomPart = crypto.randomBytes(4).toString('hex').toUpperCase();
-
-    return `TP-${Date.now()}-${randomPart}`;
+    return `TP-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
 async function createBooking(data) {
@@ -13,51 +11,35 @@ async function createBooking(data) {
     try {
         await connection.beginTransaction();
 
-        // Получаем маршрут и его регион
         const [routes] = await connection.execute(
-            `SELECT id, region_id, price_per_person
-             FROM routes
-             WHERE id = ?`,
+            `SELECT id, region_id, price_per_person FROM routes WHERE id = ?`,
             [data.routeId]
         );
-
-        if (routes.length === 0) {
+        if (!routes.length) {
             const error = new Error('Маршрут не найден');
             error.statusCode = 404;
             error.code = 'ROUTE_NOT_FOUND';
             throw error;
         }
-
         const route = routes[0];
 
-        // Проверяем выбранные зоны
-        const zoneIds = [...new Set(data.zoneIds || [])];
-
-        if (zoneIds.length > 0) {
-            const placeholders = zoneIds.map(() => '?').join(',');
-
+        const zoneIds = [...new Set((data.zoneIds || []).map(Number))];
+        if (zoneIds.length) {
+            const marks = zoneIds.map(() => '?').join(',');
             const [zones] = await connection.execute(
-                `SELECT id
-                 FROM zones
-                 WHERE route_id = ?
-                 AND id IN (${placeholders})`,
+                `SELECT id FROM zones WHERE route_id = ? AND id IN (${marks})`,
                 [data.routeId, ...zoneIds]
             );
-
             if (zones.length !== zoneIds.length) {
-                const error = new Error(
-                    'Одна или несколько зон не принадлежат выбранному маршруту'
-                );
+                const error = new Error('Одна или несколько зон не принадлежат выбранному маршруту');
                 error.statusCode = 400;
                 error.code = 'INVALID_ZONES';
                 throw error;
             }
         }
 
-        // Проверяем выбранные услуги и получаем их цены
         const selectedServices = data.services || [];
-        const serviceIds = selectedServices.map(item => item.id);
-
+        const serviceIds = selectedServices.map(item => Number(item.id));
         if (new Set(serviceIds).size !== serviceIds.length) {
             const error = new Error('Услуги не должны повторяться');
             error.statusCode = 400;
@@ -67,109 +49,62 @@ async function createBooking(data) {
 
         let servicesTotal = 0;
         const serviceRecords = [];
-
-        if (serviceIds.length > 0) {
-            const placeholders = serviceIds.map(() => '?').join(',');
-
-            const [services] = await connection.execute(
-                `SELECT id, price, price_mode
-                 FROM services
-                 WHERE id IN (${placeholders})`,
+        if (serviceIds.length) {
+            const marks = serviceIds.map(() => '?').join(',');
+            const [dbServices] = await connection.execute(
+                `SELECT id, price, price_mode FROM services WHERE id IN (${marks})`,
                 serviceIds
             );
-
-            if (services.length !== serviceIds.length) {
+            if (dbServices.length !== serviceIds.length) {
                 const error = new Error('Одна или несколько услуг не найдены');
                 error.statusCode = 400;
                 error.code = 'INVALID_SERVICES';
                 throw error;
             }
 
-            for (const service of services) {
-                const selected = selectedServices.find(
-                    item => item.id === service.id
-                );
-
-                const quantity = selected.quantity;
-
+            for (const service of dbServices) {
+                const selected = selectedServices.find(item => Number(item.id) === Number(service.id));
+                const quantity = Number(selected.quantity);
                 const multiplier = service.price_mode === 'per_person'
-                    ? data.participantsCount
+                    ? Number(data.participantsCount) * quantity
                     : quantity;
-
                 servicesTotal += Number(service.price) * multiplier;
-
-                serviceRecords.push({
-                    id: service.id,
-                    quantity
-                });
+                serviceRecords.push({ id: service.id, quantity });
             }
         }
 
-        // Рассчитываем стоимость маршрута и услуг
-        const routeTotal =
-            Number(route.price_per_person) * data.participantsCount;
-
-        const totalPrice = routeTotal + servicesTotal;
-
-        // Генерируем уникальный номер заказа
+        const routeTotal = Number(route.price_per_person) * Number(data.participantsCount);
+        const totalPrice = Number((routeTotal + servicesTotal).toFixed(2));
         const code = generateBookingCode();
 
-        // Создаём основную запись бронирования
         const [bookingResult] = await connection.execute(
             `INSERT INTO bookings (
-                code,
-                route_id,
-                region_id,
-                date_from,
-                date_to,
-                participants_count,
-                participants_level,
-                comment,
-                email,
-                total_price
+                code, route_id, region_id, date_from, date_to,
+                participants_count, participants_level, comment, email, total_price
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
-                code,
-                data.routeId,
-                route.region_id,
-                data.dateFrom,
-                data.dateTo,
-                data.participantsCount,
-                data.participantsLevel || null,
-                data.comment || null,
-                data.email,
-                totalPrice
+                code, data.routeId, route.region_id, data.dateFrom, data.dateTo,
+                data.participantsCount, data.participantsLevel || null,
+                data.comment || null, data.email.trim().toLowerCase(), totalPrice
             ]
         );
 
         const bookingId = bookingResult.insertId;
-
-        // Сохраняем выбранные зоны
         for (const zoneId of zoneIds) {
             await connection.execute(
-                `INSERT INTO booking_zones (booking_id, zone_id)
-                 VALUES (?, ?)`,
+                `INSERT INTO booking_zones (booking_id, zone_id) VALUES (?, ?)`,
                 [bookingId, zoneId]
             );
         }
-
-        // Сохраняем выбранные услуги
         for (const service of serviceRecords) {
             await connection.execute(
-                `INSERT INTO booking_services
-                 (booking_id, service_id, quantity)
-                 VALUES (?, ?, ?)`,
+                `INSERT INTO booking_services (booking_id, service_id, quantity) VALUES (?, ?, ?)`,
                 [bookingId, service.id, service.quantity]
             );
         }
 
         await connection.commit();
-
-        return {
-            id: bookingId,
-            code,
-            totalPrice
-        };
+        return { id: bookingId, code, totalPrice };
     } catch (error) {
         await connection.rollback();
         throw error;
@@ -178,30 +113,38 @@ async function createBooking(data) {
     }
 }
 
+
 async function findBooking(code, email) {
     const [rows] = await pool.execute(
-        `SELECT
-            bookings.id,
-            bookings.code,
-            bookings.date_from,
-            bookings.date_to,
-            bookings.participants_count,
-            bookings.total_price,
-            bookings.created_at,
-            routes.title AS route_title,
-            regions.name AS region_name
-         FROM bookings
-         JOIN routes ON bookings.route_id = routes.id
-         JOIN regions ON bookings.region_id = regions.id
-         WHERE bookings.code = ?
-         AND LOWER(bookings.email) = LOWER(?)`,
-        [code, email]
+        `SELECT b.id, b.code, b.date_from, b.date_to, b.participants_count,
+                b.total_price, b.created_at, r.title AS route_title, rg.name AS region_name
+         FROM bookings b
+         JOIN routes r ON b.route_id = r.id
+         JOIN regions rg ON b.region_id = rg.id
+         WHERE b.code = ? AND LOWER(b.email) = ?`,
+        [code, String(email || '').trim().toLowerCase()]
     );
-
     return rows[0] || null;
 }
 
-module.exports = {
-    createBooking,
-    findBooking
-};
+async function findBookingsByEmail(email) {
+    const [rows] = await pool.execute(
+        `SELECT b.id, b.code, b.date_from, b.date_to, b.participants_count,
+                b.total_price, b.created_at, r.title AS route_title,
+                rg.name AS region_name,
+                GROUP_CONCAT(DISTINCT z.name ORDER BY z.name SEPARATOR ', ') AS zones
+         FROM bookings b
+         JOIN routes r ON b.route_id = r.id
+         JOIN regions rg ON b.region_id = rg.id
+         LEFT JOIN booking_zones bz ON bz.booking_id = b.id
+         LEFT JOIN zones z ON z.id = bz.zone_id
+         WHERE LOWER(b.email) = ?
+         GROUP BY b.id, b.code, b.date_from, b.date_to, b.participants_count,
+                  b.total_price, b.created_at, r.title, rg.name
+         ORDER BY b.created_at DESC, b.id DESC`,
+        [String(email).trim().toLowerCase()]
+    );
+    return rows;
+}
+
+module.exports = { createBooking, findBooking, findBookingsByEmail };

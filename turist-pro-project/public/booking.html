@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронирование — Turist-pro</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/booking.css">
+    <script src="javascripts/api.js" defer></script>
+    <script src="javascripts/pages/booking.js" defer></script>
+</head>
+<body>
+<header class="header">
+    <div class="container header-content">
+        <a href="index.html" class="logo">Turist-pro</a>
+        <nav class="nav" aria-label="Основная навигация">
+            <a href="index.html">Главная</a>
+            <a href="search.html">Маршруты</a>
+            <a href="bookings.html">Мои бронирования</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container section booking-page">
+    <a class="back-link" href="search.html">← К маршрутам</a>
+    <h1 class="section-title">Оформление бронирования</h1>
+
+    <div id="booking-error" class="booking-message error-message" role="alert"></div>
+    <div id="booking-success" class="booking-success" hidden aria-live="polite"></div>
+
+    <div class="booking-layout" id="booking-content">
+        <section class="booking-main">
+            <article class="booking-card booking-form-card">
+                <div id="route-summary" class="route-summary">Загрузка информации о маршруте...</div>
+                <div id="zones-summary" class="zones-summary"></div>
+                <div class="form-grid">
+                    <label>Дата начала
+                        <input type="date" id="date-from" required>
+                    </label>
+                    <label>Дата окончания
+                        <input type="date" id="date-to" required>
+                    </label>
+                    <label>Количество участников
+                        <input type="number" id="participants-count" min="1" max="100" value="1" required>
+                    </label>
+                </div>
+
+            <section class="booking-section">
+                <h2>Дополнительные услуги</h2>
+                <p class="muted">Отметьте услуги, которые хотите добавить к поездке. Стоимость пересчитывается автоматически.</p>
+                <div id="services-list" class="services-list">Загрузка услуг...</div>
+            </section>
+
+            <section class="booking-section contact-section">
+                <h2>Контактные данные</h2>
+                <form id="booking-form">
+                    <label class="full-field">Электронная почта
+                        <input type="email" id="booking-email" maxlength="254" placeholder="example@mail.ru" required>
+                    </label>
+                    <label class="full-field">Комментарий к заказу
+                        <textarea id="booking-comment" rows="4" maxlength="1000" placeholder="Пожелания, особенности поездки или дополнительные вопросы"></textarea>
+                    </label>
+                    <p class="muted booking-hint">Номер бронирования появится после успешного оформления заказа.</p>
+                    <button class="primary-button submit-button" id="submit-booking" type="submit">Подтвердить бронирование</button>
+                </form>
+            </section>
+                <div class="price-card" id="price-card">
+                    <div class="price-breakdown" aria-hidden="true">
+                        <span id="route-price">—</span>
+                        <span id="services-price">0 ₽</span>
+                    </div>
+                    <div class="price-total"><span>Итоговая стоимость:</span><strong id="total-price">—</strong></div>
+                </div>
+            </article>
+        </section>
+    </div>
+</main>
+</body>
+</html>
