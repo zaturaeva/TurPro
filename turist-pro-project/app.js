@@ -1,43 +1,50 @@
-var createError = require('http-errors');
-var express = require('express');
-var path = require('path');
-var cookieParser = require('cookie-parser');
-var logger = require('morgan');
+﻿require('dotenv').config();
 
-var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
+const express = require('express');
+const path = require('path');
 
-var app = express();
+const apiRoutes = require('./src/routes/index');
 
-// Обработка JSON-запросов
-app.use(express.json());
+const app = express();
 
-// Обработка данных из HTML-форм
+app.use(express.json({ limit: '1mb' }));
+app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 
-// Подключение статических файлов
-app.use(express.static(path.join(__dirname, '../public')));
+// Статические файлы
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Главная страница
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public/index.html'));
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-// Проверка работоспособности сервера
+// Проверка работы сервера
 app.get('/api/health', (req, res) => {
     res.status(200).json({
-        status: 'success',
+        success: true,
         message: 'Turist-pro server is running'
     });
 });
 
-// Обработка несуществующих маршрутов
+// API-маршруты
+app.use('/api', apiRoutes);
+
+// Обработка неизвестных маршрутов
 app.use((req, res) => {
     res.status(404).json({
-        error: {
-            code: 'NOT_FOUND',
-            message: 'Requested resource not found'
-        }
+        success: false,
+        message: 'Requested resource not found'
+    });
+});
+
+// Обработка ошибок
+app.use((err, req, res, next) => {
+    console.error(err);
+
+    res.status(err.status || 500).json({
+        success: false,
+        message: err.message || 'Internal server error'
     });
 });
 
