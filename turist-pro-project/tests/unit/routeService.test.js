@@ -1,6 +1,5 @@
-
 jest.mock('../../src/config/db', () => ({
-    query: jest.fn()
+    execute: jest.fn()
 }));
 
 const db = require('../../src/config/db');
@@ -22,16 +21,16 @@ describe('routeService', () => {
             { id: 2, title: 'Горный маршрут' }
         ];
 
-        db.query.mockResolvedValue([routes]);
+        db.execute.mockResolvedValue([routes]);
 
         const result = await getAllRoutes();
 
         expect(result).toEqual(routes);
-        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(db.execute).toHaveBeenCalledTimes(1);
     });
 
     test('применяет фильтры маршрутов', async () => {
-        db.query.mockResolvedValue([[]]);
+        db.execute.mockResolvedValue([[]]);
 
         await getAllRoutes({
             regionId: 2,
@@ -42,7 +41,7 @@ describe('routeService', () => {
             search: 'Карелия'
         });
 
-        const [sql, params] = db.query.mock.calls[0];
+        const [sql, params] = db.execute.mock.calls[0];
 
         expect(sql).toContain('routes.region_id = ?');
         expect(sql).toContain('routes.difficulty = ?');
@@ -67,16 +66,16 @@ describe('routeService', () => {
             title: 'Карельский маршрут'
         };
 
-        db.query.mockResolvedValue([[route]]);
+        db.execute.mockResolvedValue([[route]]);
 
         const result = await getRouteById(10);
 
         expect(result).toEqual(route);
-        expect(db.query.mock.calls[0][1]).toEqual([10]);
+        expect(db.execute.mock.calls[0][1]).toEqual([10]);
     });
 
     test('возвращает null, если маршрут не найден', async () => {
-        db.query.mockResolvedValue([[]]);
+        db.execute.mockResolvedValue([[]]);
 
         const result = await getRouteById(999);
 
@@ -89,11 +88,12 @@ describe('routeService', () => {
             { id: 2, name: 'Ладога' }
         ];
 
-        db.query.mockResolvedValue([zones]);
+        db.execute.mockResolvedValue([zones]);
 
         const result = await getRouteZones(10);
 
         expect(result).toEqual(zones);
-        expect(db.query.mock.calls[0][1]).toEqual([10]);
+        expect(db.execute.mock.calls[0][1]).toEqual([10]);
     });
 });
+
