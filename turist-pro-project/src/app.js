@@ -1,10 +1,9 @@
-
 require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
 
-const apiRoutes = require('./src/routes/index');
+const apiRoutes = require('./routes/index');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -15,11 +14,11 @@ app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 
 // Подключение статических файлов сайта
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '../public')));
 
 // Главная страница
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    res.sendFile(path.join(__dirname, '../public', 'index.html'));
 });
 
 // Проверка работы сервера
@@ -30,13 +29,14 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Все API-запросы
+// Подключение API
 app.use('/api', apiRoutes);
 
-// Обработка неизвестных адресов
+// Обработка неизвестных маршрутов
 app.use(notFound);
 
-// Общая обработка ошибок
+// Обработка ошибок
 app.use(errorHandler);
 
 module.exports = app;
+

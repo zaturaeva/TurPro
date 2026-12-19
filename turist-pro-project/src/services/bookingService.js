@@ -115,19 +115,35 @@ async function createBooking(data) {
 
 
 async function findBooking(code, email) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
     const [rows] = await pool.execute(
         `SELECT b.id, b.code, b.date_from, b.date_to, b.participants_count,
                 b.total_price, b.created_at, r.title AS route_title, rg.name AS region_name
          FROM bookings b
          JOIN routes r ON b.route_id = r.id
          JOIN regions rg ON b.region_id = rg.id
-         WHERE b.code = ? AND LOWER(b.email) = ?`,
-        [code, String(email || '').trim().toLowerCase()]
+         WHERE b.code = ? AND b.email = ?`,
+        [code, normalizedEmail]
     );
+
     return rows[0] || null;
 }
 
-async function findBookingsByEmail(email) {
+async function findBookingsByEmail(email, options = {}) {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
+    const requestedLimit = Number(options.limit);
+    const requestedOffset = Number(options.offset);
+
+    const limit = Number.isInteger(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, 100)
+        : 50;
+
+    const offset = Number.isInteger(requestedOffset) && requestedOffset >= 0
+        ? requestedOffset
+        : 0;
+
     const [rows] = await pool.execute(
         `SELECT b.id, b.code, b.date_from, b.date_to, b.participants_count,
                 b.total_price, b.created_at, r.title AS route_title,
@@ -138,13 +154,16 @@ async function findBookingsByEmail(email) {
          JOIN regions rg ON b.region_id = rg.id
          LEFT JOIN booking_zones bz ON bz.booking_id = b.id
          LEFT JOIN zones z ON z.id = bz.zone_id
-         WHERE LOWER(b.email) = ?
+         WHERE b.email = ?
          GROUP BY b.id, b.code, b.date_from, b.date_to, b.participants_count,
                   b.total_price, b.created_at, r.title, rg.name
-         ORDER BY b.created_at DESC, b.id DESC`,
-        [String(email).trim().toLowerCase()]
+         ORDER BY b.created_at DESC, b.id DESC
+         LIMIT ? OFFSET ?`,
+        [normalizedEmail, limit, offset]
     );
+
     return rows;
 }
+
 
 module.exports = { createBooking, findBooking, findBookingsByEmail };
