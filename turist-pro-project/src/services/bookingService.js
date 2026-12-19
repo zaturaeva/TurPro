@@ -90,16 +90,24 @@ async function createBooking(data) {
         );
 
         const bookingId = bookingResult.insertId;
-        for (const zoneId of zoneIds) {
+        // Один INSERT на набор связей вместо отдельного round-trip для каждой строки.
+        if (zoneIds.length) {
+            const values = zoneIds.map(() => '(?, ?)').join(', ');
+            const params = zoneIds.flatMap(zoneId => [bookingId, zoneId]);
             await connection.execute(
-                `INSERT INTO booking_zones (booking_id, zone_id) VALUES (?, ?)`,
-                [bookingId, zoneId]
+                `INSERT INTO booking_zones (booking_id, zone_id) VALUES ${values}`,
+                params
             );
         }
-        for (const service of serviceRecords) {
+
+        if (serviceRecords.length) {
+            const values = serviceRecords.map(() => '(?, ?, ?)').join(', ');
+            const params = serviceRecords.flatMap(service => [
+                bookingId, service.id, service.quantity
+            ]);
             await connection.execute(
-                `INSERT INTO booking_services (booking_id, service_id, quantity) VALUES (?, ?, ?)`,
-                [bookingId, service.id, service.quantity]
+                `INSERT INTO booking_services (booking_id, service_id, quantity) VALUES ${values}`,
+                params
             );
         }
 
@@ -115,8 +123,6 @@ async function createBooking(data) {
 
 
 async function findBooking(code, email) {
-    const normalizedEmail = String(email || '').trim().toLowerCase();
-
     const [rows] = await pool.execute(
         `SELECT b.id, b.code, b.date_from, b.date_to, b.participants_count,
                 b.total_price, b.created_at, r.title AS route_title, rg.name AS region_name
@@ -124,26 +130,14 @@ async function findBooking(code, email) {
          JOIN routes r ON b.route_id = r.id
          JOIN regions rg ON b.region_id = rg.id
          WHERE b.code = ? AND b.email = ?`,
-        [code, normalizedEmail]
+        [code, String(email || '').trim().toLowerCase()]
     );
-
     return rows[0] || null;
 }
 
 async function findBookingsByEmail(email, options = {}) {
-    const normalizedEmail = String(email || '').trim().toLowerCase();
-
-    const requestedLimit = Number(options.limit);
-    const requestedOffset = Number(options.offset);
-
-    const limit = Number.isInteger(requestedLimit) && requestedLimit > 0
-        ? Math.min(requestedLimit, 100)
-        : 50;
-
-    const offset = Number.isInteger(requestedOffset) && requestedOffset >= 0
-        ? requestedOffset
-        : 0;
-
+    const limit = Math.min(100, Math.max(1, Number(options.limit) || 50));
+    const offset = Math.max(0, Number(options.offset) || 0);
     const [rows] = await pool.execute(
         `SELECT b.id, b.code, b.date_from, b.date_to, b.participants_count,
                 b.total_price, b.created_at, r.title AS route_title,
@@ -159,11 +153,10 @@ async function findBookingsByEmail(email, options = {}) {
                   b.total_price, b.created_at, r.title, rg.name
          ORDER BY b.created_at DESC, b.id DESC
          LIMIT ? OFFSET ?`,
-        [normalizedEmail, limit, offset]
+        [String(email).trim().toLowerCase(), limit, offset]
     );
-
     return rows;
 }
 
-
 module.exports = { createBooking, findBooking, findBookingsByEmail };
+
