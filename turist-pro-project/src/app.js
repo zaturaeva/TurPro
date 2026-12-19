@@ -3,23 +3,28 @@ require('dotenv').config();
 const express = require('express');
 const path = require('path');
 
-const apiRoutes = require('./routes/index');
+const apiRoutes = require('./routes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
 app.use(express.json({ limit: '1mb' }));
-app.set('trust proxy', 1);
-app.use(express.urlencoded({ extended: true }));
+app.disable('x-powered-by');
+app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? 1 : false);
+
+// Базовые защитные HTTP-заголовки без изменения клиентского API.
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+});
+app.use(express.urlencoded({ extended: true, limit: '100kb', parameterLimit: 100 }));
 
 // Подключение статических файлов сайта
 app.use(express.static(path.join(__dirname, '../public')));
-
-// Главная страница
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '../public', 'index.html'));
-});
 
 // Проверка работы сервера
 app.get('/api/health', (req, res) => {
@@ -29,14 +34,13 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// Подключение API
+// Все API-запросы
 app.use('/api', apiRoutes);
 
-// Обработка неизвестных маршрутов
+// Обработка неизвестных адресов
 app.use(notFound);
 
-// Обработка ошибок
+// Общая обработка ошибок
 app.use(errorHandler);
 
 module.exports = app;
-
