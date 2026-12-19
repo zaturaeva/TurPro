@@ -1,135 +1,66 @@
-
+#!/usr/bin/env node
 'use strict';
 
-// Настройки нагрузочного тестирования
-const baseUrl = process.env.LOAD_TEST_URL ||
-    'http://127.0.0.1:3000/api/health';
-
-const method = (process.env.LOAD_TEST_METHOD || 'GET').toUpperCase();
-
-const durationSeconds = Number(process.env.LOAD_TEST_DURATION || 30);
-const concurrency = Number(process.env.LOAD_TEST_CONCURRENCY || 20);
-const maxRequests = Number(process.env.LOAD_TEST_MAX_REQUESTS || 1000);
-
-let requestBody = null;
-
-if (process.env.LOAD_TEST_BODY) {
-    requestBody = JSON.parse(process.env.LOAD_TEST_BODY);
-}
-
-if (!['GET', 'POST'].includes(method)) {
-    throw new Error('Поддерживаются только GET и POST');
-}
+// Небольшой smoke/load-test без внешних зависимостей.
+// По умолчанию проверяет health endpoint; сервер должен быть запущен отдельно.
+const baseUrl = process.env.LOAD_TEST_URL || 'http://127.0.0.1:3000/api/health';
+const durationSeconds = Number(process.env.LOAD_TEST_DURATION || 15);
+const concurrency = Number(process.env.LOAD_TEST_CONCURRENCY || 10);
 
 if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 ||
-    !Number.isInteger(concurrency) || concurrency < 1 || concurrency > 200 ||
-    !Number.isInteger(maxRequests) || maxRequests < 1) {
-    throw new Error('Проверьте параметры нагрузочного тестирования');
+    !Number.isInteger(concurrency) || concurrency < 1 || concurrency > 200) {
+    throw new Error('Проверьте LOAD_TEST_DURATION (>0) и LOAD_TEST_CONCURRENCY (1..200)');
 }
 
-const latencies = [];
-
+const results = [];
 let completed = 0;
 let failed = 0;
-let started = 0;
 let running = true;
-
 const startedAt = performance.now();
 
 async function worker() {
-    while (running && started < maxRequests) {
-        started++;
-
-        const requestStarted = performance.now();
-
+    while (running) {
+        const start = performance.now();
         try {
-            const options = {
-                method,
-                signal: AbortSignal.timeout(10000),
-                headers: {}
-            };
-
-            if (method === 'POST') {
-                options.headers['Content-Type'] = 'application/json';
-                options.body = JSON.stringify(requestBody || {});
-            }
-
-            const response = await fetch(baseUrl, options);
+            const response = await fetch(baseUrl, { signal: AbortSignal.timeout(5000) });
             await response.arrayBuffer();
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
-
-            latencies.push(performance.now() - requestStarted);
-        } catch (error) {
-            failed++;
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            results.push(performance.now() - start);
+        } catch {
+            failed += 1;
         } finally {
-            completed++;
+            completed += 1;
         }
     }
 }
 
 function percentile(values, p) {
     if (!values.length) return 0;
-
     const sorted = [...values].sort((a, b) => a - b);
-
-    return sorted[
-        Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)
-    ];
+    return sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)];
 }
 
-async function main() {
+(async () => {
     console.log(`Target: ${baseUrl}`);
-    console.log(`Method: ${method}`);
-    console.log(`Duration: ${durationSeconds}s`);
-    console.log(`Concurrency: ${concurrency}`);
-    console.log(`Maximum requests: ${maxRequests}`);
-
-    const workers = Array.from(
-        { length: concurrency },
-        () => worker()
-    );
-
-    await Promise.race([
-        Promise.all(workers),
-        new Promise(resolve =>
-            setTimeout(resolve, durationSeconds * 1000)
-        )
-    ]);
-
+    console.log(`Duration: ${durationSeconds}s; concurrency: ${concurrency}`);
+    const workers = Array.from({ length: concurrency }, () => worker());
+    await new Promise(resolve => setTimeout(resolve, durationSeconds * 1000));
     running = false;
-
     await Promise.all(workers);
 
     const elapsedSeconds = (performance.now() - startedAt) / 1000;
-
-    const average = latencies.length
-        ? latencies.reduce((sum, value) => sum + value, 0) /
-          latencies.length
+    const average = results.length
+        ? results.reduce((sum, value) => sum + value, 0) / results.length
         : 0;
 
     console.log('\nLoad test results');
     console.log(`Completed: ${completed}`);
-    console.log(`Successful: ${latencies.length}`);
+    console.log(`Successful: ${results.length}`);
     console.log(`Failed: ${failed}`);
-
-    console.log(
-        `Throughput: ${(completed / elapsedSeconds).toFixed(2)} req/s`
-    );
-
+    console.log(`Throughput: ${(completed / elapsedSeconds).toFixed(2)} req/s`);
     console.log(`Average latency: ${average.toFixed(2)} ms`);
-    console.log(`p50: ${percentile(latencies, 0.50).toFixed(2)} ms`);
-    console.log(`p95: ${percentile(latencies, 0.95).toFixed(2)} ms`);
-    console.log(`p99: ${percentile(latencies, 0.99).toFixed(2)} ms`);
-
-    if (failed > 0) {
-        process.exitCode = 1;
-    }
-}
-
-main().catch(error => {
-    console.error(error);
-    process.exitCode = 1;
-});
+    console.log(`p50: ${percentile(results, 0.50).toFixed(2)} ms`);
+    console.log(`p95: ${percentile(results, 0.95).toFixed(2)} ms`);
+    console.log(`p99: ${percentile(results, 0.99).toFixed(2)} ms`);
+    if (failed > 0) process.exitCode = 1;
+})();
