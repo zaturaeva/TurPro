@@ -85,4 +85,56 @@ describe('bookingService.createBooking — бизнес-логика', () => {
 
     expect(connection.rollback).toHaveBeenCalledTimes(1);
   });
+
+
+test('отклоняет повторяющиеся дополнительные услуги', async () => {
+    executeResults = [
+        [[{ id: 10, region_id: 2, price_per_person: 1000 }]]
+    ];
+
+    await expect(createBooking({
+        routeId: 10,
+        zoneIds: [],
+        participantsCount: 2,
+        dateFrom: '2099-06-10',
+        dateTo: '2099-06-12',
+        email: 'test@example.com',
+        services: [
+            { id: 3, quantity: 1 },
+            { id: 3, quantity: 2 }
+        ]
+    })).rejects.toMatchObject({
+        statusCode: 400,
+        code: 'DUPLICATE_SERVICES'
+    });
+
+    expect(connection.rollback).toHaveBeenCalledTimes(1);
+    expect(connection.commit).not.toHaveBeenCalled();
+    expect(connection.release).toHaveBeenCalledTimes(1);
+});
+
+test('отклоняет несуществующую дополнительную услугу', async () => {
+    executeResults = [
+        [[{ id: 10, region_id: 2, price_per_person: 1000 }]],
+        [[]]
+    ];
+
+    await expect(createBooking({
+        routeId: 10,
+        zoneIds: [],
+        participantsCount: 2,
+        dateFrom: '2099-06-10',
+        dateTo: '2099-06-12',
+        email: 'test@example.com',
+        services: [{ id: 999, quantity: 1 }]
+    })).rejects.toMatchObject({
+        statusCode: 400,
+        code: 'INVALID_SERVICES'
+    });
+
+    expect(connection.rollback).toHaveBeenCalledTimes(1);
+    expect(connection.commit).not.toHaveBeenCalled();
+    expect(connection.release).toHaveBeenCalledTimes(1);
+});
+
 });
