@@ -1,10 +1,9 @@
-/* Единая шапка сайта */
 .header {
     position: sticky;
     top: 0;
     z-index: 100;
     width: 100%;
-    background: #23866b;
+    background: #227f66;
     border: 0;
     box-shadow: none;
 }
@@ -52,4 +51,12 @@
     .header-content { min-height: auto; align-items: flex-start; flex-direction: column; gap: 12px; padding-top: 15px; padding-bottom: 15px; }
     .nav { width: 100%; margin-left: 0; justify-content: flex-start; flex-wrap: wrap; gap: 10px 18px; }
     .nav a, .header-button { font-size: 14px; }
+}
+
+/* Видимый фокус для навигации с клавиатуры */
+.logo:focus-visible,
+.nav a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
+    border-radius: 3px;
 }
