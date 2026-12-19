@@ -127,4 +127,66 @@ describe('API: клиент — сервер — бронирование', () =
       .expect(200);
     expect(response.body.data).toHaveLength(1);
   });
+
+
+test('возвращает бронирование по коду и email', async () => {
+    bookingService.findBooking.mockResolvedValue({
+        id: 55,
+        code: 'TP-TEST-55',
+        total_price: '3000.00'
+    });
+
+    const response = await request(app)
+        .get('/api/bookings/search')
+        .query({
+            code: 'TP-TEST-55',
+            email: 'guest@example.com'
+        })
+        .expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.code).toBe('TP-TEST-55');
+
+    expect(bookingService.findBooking).toHaveBeenCalledWith(
+        'TP-TEST-55',
+        'guest@example.com'
+    );
+});
+
+test('возвращает 404, если бронирование не найдено', async () => {
+    bookingService.findBooking.mockResolvedValue(null);
+
+    const response = await request(app)
+        .get('/api/bookings/search')
+        .query({
+            code: 'TP-UNKNOWN',
+            email: 'guest@example.com'
+        })
+        .expect(404);
+
+    expect(response.body.success).toBe(false);
+    expect(response.body.error.code).toBe('BOOKING_NOT_FOUND');
+});
+
+test('возвращает 404 для неизвестного API-адреса', async () => {
+    const response = await request(app)
+        .get('/api/unknown-endpoint')
+        .expect(404);
+
+    expect(response.body.success).toBe(false);
+});
+
+
+test('отклоняет некорректный фильтр маршрутов', async () => {
+    const response = await request(app)
+        .get('/api/routes')
+        .query({ regionId: 'abc' })
+        .expect(400);
+
+    expect(response.body.success).toBe(false);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+
+    expect(routeService.getAllRoutes).not.toHaveBeenCalled();
+});
+
 });
