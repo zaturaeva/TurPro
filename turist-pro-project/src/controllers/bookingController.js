@@ -29,8 +29,15 @@ const findMyBookings = asyncHandler(async (req, res) => {
         error.code = 'INVALID_EMAIL';
         throw error;
     }
-    const bookings = await bookingService.findBookingsByEmail(email);
-    res.status(200).json({ success: true, data: bookings });
+    const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 50));
+    const offset = Math.max(0, Number.parseInt(req.query.offset, 10) || 0);
+    const bookings = await bookingService.findBookingsByEmail(email, { limit, offset });
+    res.status(200).json({
+        success: true,
+        count: bookings.length,
+        pagination: { limit, offset, hasMore: bookings.length === limit },
+        data: bookings
+    });
 });
 
 module.exports = { createBooking, findBooking, findMyBookings };

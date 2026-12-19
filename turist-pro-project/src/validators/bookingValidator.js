@@ -40,14 +40,15 @@ function validateBooking(req, res, next) {
     if (typeof comment !== 'string' || comment.length > 1000) {
         return validationError(res, 'Комментарий не должен превышать 1000 символов');
     }
-    if (!Array.isArray(zoneIds) || zoneIds.some(id => !isPositiveInteger(id))) {
-        return validationError(res, 'Некорректный список зон');
+    if (!Array.isArray(zoneIds) || zoneIds.length > 50 ||
+        zoneIds.some(id => !isPositiveInteger(id))) {
+        return validationError(res, 'Список зон должен содержать не более 50 корректных идентификаторов');
     }
     if (new Set(zoneIds.map(Number)).size !== zoneIds.length) {
         return validationError(res, 'Список зон содержит повторяющиеся значения');
     }
-    if (!Array.isArray(services)) {
-        return validationError(res, 'Некорректный список услуг');
+    if (!Array.isArray(services) || services.length > 20) {
+        return validationError(res, 'Список услуг должен содержать не более 20 позиций');
     }
     for (const service of services) {
         if (!service || !isPositiveInteger(service.id) ||
