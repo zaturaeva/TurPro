@@ -1,4 +1,3 @@
-
 const filterForm = document.getElementById('route-filters');
 const routesContainer = document.getElementById('routes-list');
 const resultsCount = document.getElementById('results-count');
@@ -48,8 +47,14 @@ function escapeHTML(value) {
     })[char]);
 }
 
+// Предыдущий запрос отменяется, если пользователь отправил новые фильтры.
+let routesRequestController = null;
+
 // Загрузка маршрутов из API
 async function loadRoutes() {
+    routesRequestController?.abort();
+    routesRequestController = new AbortController();
+    const requestController = routesRequestController;
     routesContainer.innerHTML = '<p>Загрузка маршрутов...</p>';
     searchError.textContent = '';
 
@@ -65,11 +70,12 @@ async function loadRoutes() {
         const query = params.toString();
         const endpoint = query ? `/routes?${query}` : '/routes';
 
-        const result = await apiRequest(endpoint);
+        const result = await apiRequest(endpoint, { signal: requestController.signal });
 
         renderRoutes(result.data || []);
 
     } catch (error) {
+        if (error.message === 'Запрос отменён') return;
         console.error('Ошибка загрузки маршрутов:', error);
 
         routesContainer.innerHTML = '';
